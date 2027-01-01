@@ -25,6 +25,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.DyeColor;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Map;
@@ -53,6 +54,9 @@ public class Bouldering implements ModInitializer {
         }
     }
 
+    public static final Item RESIZE_WAND = Registry.register(Registries.ITEM, new Identifier(ID, "resize_wand"),
+            new ResizeWandItem());
+
     public static Item item(HoldType type) { return HOLDS.get(type); }
 
     private static AbstractBlock.Settings solid() {
@@ -77,10 +81,22 @@ public class Bouldering implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // Breaking a hold unbolts everything on that block, leaving the holes
+        PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
+            if (!(blockEntity instanceof HoldBlockEntity panel) || panel.holds.isEmpty()) return true;
+            while (!panel.holds.isEmpty()) {
+                HoldBlockEntity.Hold hold = panel.unbolt(0);
+                if (!player.getAbilities().creativeMode) Block.dropStack(world, pos, new ItemStack(item(hold.type())));
+            }
+            panel.sync();
+            return false;
+        });
+
         Registry.register(Registries.ITEM_GROUP, new Identifier(ID, "main"), FabricItemGroup.builder()
                 .displayName(Text.translatable("itemGroup.bouldering"))
                 .icon(() -> new ItemStack(item(HoldType.JUG)))
                 .entries((context, entries) -> {
+                    entries.add(RESIZE_WAND);
                     HOLDS.values().forEach(entries::add);
                     COLORED.forEach(entries::add);
                 })
@@ -107,7 +123,10 @@ public class Bouldering implements ModInitializer {
             BlockPos base = origin.add(x - 10, 0, -4);
             // Clear the space first so old panels do not linger
             for (int z = 3; z >= 1; z--) {
-                for (int y = 0; y < 7; y++) world.setBlockState(base.add(0, y, z), Blocks.AIR.getDefaultState());
+                for (int y = 0; y < 7; y++) {
+                    if (world.getBlockEntity(base.add(0, y, z)) instanceof HoldBlockEntity old) old.holds.clear();
+                    world.setBlockState(base.add(0, y, z), Blocks.AIR.getDefaultState());
+                }
             }
             for (int y = 0; y < 7; y++) {
                 world.setBlockState(base.up(y), CLIMBING_WALL.getDefaultState().with(Colors.COLOR, panels[x / 4]));
@@ -140,7 +159,7 @@ public class Bouldering implements ModInitializer {
             world.setBlockState(pos, HOLD_PANEL.getDefaultState().with(HoldPanelBlock.FACING, Direction.SOUTH));
         }
         if (world.getBlockEntity(pos) instanceof HoldBlockEntity panel) {
-            panel.holds.add(new HoldBlockEntity.Hold(type, color, u, v, turn));
+            panel.holds.add(new HoldBlockEntity.Hold(type, color, u, v, turn, 1f));
             panel.sync();
         }
     }

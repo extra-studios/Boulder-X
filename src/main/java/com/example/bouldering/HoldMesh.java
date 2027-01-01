@@ -71,6 +71,12 @@ public final class HoldMesh {
         }
     }
 
+    public static void hole(MatrixStack matrices, VertexConsumerProvider consumers, int light, int overlay) {
+        Pen pen = new Pen(consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE)), matrices.peek(), light, overlay);
+        pen.box(-.032f, -.032f, .032f, .032f, .002f, 0x8A8A8A);
+        pen.box(-.018f, -.018f, .018f, .018f, .004f, 0x1C1C1C);
+    }
+
     private static int shade(int rgb, float f) {
         return ((int) (((rgb >> 16) & 255) * f) << 16) | ((int) (((rgb >> 8) & 255) * f) << 8) | (int) ((rgb & 255) * f);
     }

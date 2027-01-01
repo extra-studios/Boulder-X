@@ -35,12 +35,21 @@ public class BoulderingClient implements ClientModInitializer {
                 context -> (panel, delta, matrices, consumers, light, overlay) -> {
                     if (!panel.getCachedState().isOf(Bouldering.HOLD_PANEL)) return;
                     Direction facing = panel.getCachedState().get(HoldPanelBlock.FACING);
+                    for (HoldBlockEntity.Hole hole : panel.holes) {
+                        matrices.push();
+                        matrices.translate(.5, 0, .5);
+                        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.asRotation()));
+                        matrices.translate(hole.u() - .5f, hole.v(), -.499f);
+                        HoldMesh.hole(matrices, consumers, light, overlay);
+                        matrices.pop();
+                    }
                     for (HoldBlockEntity.Hold hold : panel.holds) {
                         matrices.push();
                         matrices.translate(.5, 0, .5);
                         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.asRotation()));
                         matrices.translate(hold.u() - .5f, hold.v(), -.499f);
                         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-45f * hold.turn()));
+                        matrices.scale(hold.size(), hold.size(), hold.size());
                         HoldMesh.draw(hold.type(), Colors.rgb(hold.color()), matrices, consumers, light, overlay);
                         matrices.pop();
                     }

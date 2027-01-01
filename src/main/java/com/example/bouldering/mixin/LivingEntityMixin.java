@@ -1,6 +1,7 @@
 package com.example.bouldering.mixin;
 
 import com.example.bouldering.HoldPanelBlock;
+import com.example.bouldering.HoldBlockEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -26,7 +27,8 @@ public abstract class LivingEntityMixin {
                 MathHelper.floor(box.maxZ + 0.4));
 
         for (BlockPos pos : BlockPos.iterate(min, max)) {
-            if (player.getWorld().getBlockState(pos).getBlock() instanceof HoldPanelBlock) {
+            if (player.getWorld().getBlockState(pos).getBlock() instanceof HoldPanelBlock
+                    && player.getWorld().getBlockEntity(pos) instanceof HoldBlockEntity panel && !panel.holds.isEmpty()) {
                 cir.setReturnValue(true);
                 return;
             }

@@ -8,3 +8,6 @@ Needs Fabric API.
 - Hold a dye in your off hand to place in that colour, or right-click with a dye to recolour.
 - Right-click a route tag with an empty hand to set its grade.
 - `/climbinggym` (cheats on) builds a starter wall north of you. It replaces blocks there.
+- Sneak while placing to snap a hold to the middle of the block.
+- Resizing wand (stick + gold ingot): right-click a hold to grow it, sneak and right-click to shrink it.
+- Removed holds leave their bolt hole in the wall.

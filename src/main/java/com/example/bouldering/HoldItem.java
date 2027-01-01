@@ -35,25 +35,34 @@ public class HoldItem extends Item {
         boolean existing = state.isOf(Bouldering.HOLD_PANEL) && state.get(HoldPanelBlock.FACING) == side;
         if (!existing) {
             BlockState fresh = Bouldering.HOLD_PANEL.getDefaultState().with(HoldPanelBlock.FACING, side);
-            if (!state.isReplaceable() || !fresh.canPlaceAt(world, pos)) return ActionResult.FAIL;
+            boolean onlyHoles = state.isOf(Bouldering.HOLD_PANEL)
+                    && world.getBlockEntity(pos) instanceof HoldBlockEntity old && old.holds.isEmpty();
+            if (!(state.isReplaceable() || onlyHoles) || !fresh.canPlaceAt(world, pos)) return ActionResult.FAIL;
             if (world.isClient) return ActionResult.SUCCESS;
             world.setBlockState(pos, fresh);
         }
         if (world.isClient) return ActionResult.SUCCESS;
         if (!(world.getBlockEntity(pos) instanceof HoldBlockEntity panel)) return ActionResult.FAIL;
 
+        PlayerEntity player = context.getPlayer();
         float u = MathHelper.clamp(HoldPanelBlock.across(side, pos, context.getHitPos()), .1f, .9f);
         float v = MathHelper.clamp((float) (context.getHitPos().y - pos.getY()), .1f, .9f);
+        // Sneaking snaps the hold to the middle of the block
+        if (player != null && player.isSneaking()) {
+            u = .5f;
+            v = .5f;
+        }
         if (panel.holds.size() >= 6) return ActionResult.FAIL;
         int near = panel.nearest(u, v);
         if (near >= 0 && Math.hypot(panel.holds.get(near).u() - u, panel.holds.get(near).v() - v) < .16) {
             return ActionResult.FAIL;
         }
 
-        PlayerEntity player = context.getPlayer();
         DyeColor color = player != null && player.getOffHandStack().getItem() instanceof DyeItem dye
                 ? dye.getColor() : type.color;
-        panel.holds.add(new HoldBlockEntity.Hold(type, color, u, v, 0));
+        panel.holds.add(new HoldBlockEntity.Hold(type, color, u, v, 0, 1f));
+        float x = u, y = v;
+        panel.holes.removeIf(h -> Math.hypot(h.u() - x, h.v() - y) < .06);
         panel.sync();
         world.playSound(null, pos, SoundEvents.BLOCK_STONE_PLACE, SoundCategory.BLOCKS, 1f, 1.3f);
         if (player == null || !player.getAbilities().creativeMode) context.getStack().decrement(1);

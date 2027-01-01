@@ -47,11 +47,11 @@ public class HoldPanelBlock extends HorizontalFacingBlock implements BlockEntity
         Direction facing = state.get(FACING);
         for (HoldBlockEntity.Hold hold : panel.holds) {
             boolean sideways = hold.turn() % 4 == 2;
-            double w = (sideways ? hold.type().h : hold.type().w) / 2;
-            double h = (sideways ? hold.type().w : hold.type().h) / 2;
+            double w = (sideways ? hold.type().h : hold.type().w) * hold.size() / 2;
+            double h = (sideways ? hold.type().w : hold.type().h) * hold.size() / 2;
             double a = Math.max(0, hold.u() - w), b = Math.min(1, hold.u() + w);
             double y = Math.max(0, hold.v() - h), Y = Math.min(1, hold.v() + h);
-            double d = hold.type().d;
+            double d = Math.min(1, hold.type().d * hold.size());
             VoxelShape part = switch (facing) {
                 case SOUTH -> VoxelShapes.cuboid(a, y, 0, b, Y, d);
                 case EAST -> VoxelShapes.cuboid(0, y, 1 - b, d, Y, 1 - a);
@@ -76,27 +76,15 @@ public class HoldPanelBlock extends HorizontalFacingBlock implements BlockEntity
         if (i < 0) return ActionResult.PASS;
         HoldBlockEntity.Hold old = panel.holds.get(i);
         if (stack.getItem() instanceof DyeItem dye) {
-            panel.holds.set(i, new HoldBlockEntity.Hold(old.type(), dye.getColor(), old.u(), old.v(), old.turn()));
+            panel.holds.set(i, new HoldBlockEntity.Hold(old.type(), dye.getColor(), old.u(), old.v(), old.turn(), old.size()));
         } else if (player.isSneaking()) {
-            panel.holds.remove(i);
+            panel.unbolt(i);
             if (!player.getAbilities().creativeMode) dropStack(world, pos, new ItemStack(Bouldering.item(old.type())));
-            if (panel.holds.isEmpty()) {
-                world.removeBlock(pos, false);
-                return ActionResult.SUCCESS;
-            }
         } else {
-            panel.holds.set(i, new HoldBlockEntity.Hold(old.type(), old.color(), old.u(), old.v(), (old.turn() + 1) % 8));
+            panel.holds.set(i, new HoldBlockEntity.Hold(old.type(), old.color(), old.u(), old.v(), (old.turn() + 1) % 8, old.size()));
         }
         panel.sync();
         return ActionResult.SUCCESS;
-    }
-
-    @Override
-    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (player.getAbilities().creativeMode && world.getBlockEntity(pos) instanceof HoldBlockEntity panel) {
-            panel.holds.clear();
-        }
-        return super.onBreak(world, pos, state, player);
     }
 
     @Override

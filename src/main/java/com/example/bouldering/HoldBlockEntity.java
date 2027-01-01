@@ -15,7 +15,21 @@ import net.minecraft.util.math.BlockPos;
 
 public class HoldBlockEntity extends BlockEntity {
     /** u is across the wall, v is up, both 0 to 1. turn is in steps of 45 degrees. */
-    public record Hold(HoldType type, DyeColor color, float u, float v, int turn) {}
+    public record Hold(HoldType type, DyeColor color, float u, float v, int turn, float size) {}
+
+    /** Where a hold has been unbolted. */
+    public record Hole(float u, float v) {}
+
+    public final List<Hole> holes = new ArrayList<>();
+
+    /** Takes a hold off the wall and leaves its bolt hole behind. */
+    public Hold unbolt(int i) {
+        Hold hold = holds.remove(i);
+        holes.removeIf(h -> Math.hypot(h.u() - hold.u(), h.v() - hold.v()) < .06);
+        holes.add(new Hole(hold.u(), hold.v()));
+        if (holes.size() > 24) holes.remove(0);
+        return hold;
+    }
 
     public final List<Hold> holds = new ArrayList<>();
 
@@ -41,11 +55,17 @@ public class HoldBlockEntity extends BlockEntity {
     @Override
     public void readNbt(NbtCompound nbt) {
         holds.clear();
+        holes.clear();
+        NbtList drilled = nbt.getList("holes", NbtElement.COMPOUND_TYPE);
+        for (int i = 0; i < drilled.size(); i++) {
+            holes.add(new Hole(drilled.getCompound(i).getFloat("u"), drilled.getCompound(i).getFloat("v")));
+        }
         NbtList list = nbt.getList("holds", NbtElement.COMPOUND_TYPE);
         for (int i = 0; i < list.size(); i++) {
             NbtCompound tag = list.getCompound(i);
             holds.add(new Hold(HoldType.values()[tag.getInt("type")], DyeColor.byId(tag.getInt("color")),
-                    tag.getFloat("u"), tag.getFloat("v"), tag.getInt("turn")));
+                    tag.getFloat("u"), tag.getFloat("v"), tag.getInt("turn"),
+                    tag.contains("size") ? tag.getFloat("size") : 1f));
         }
     }
 
@@ -59,9 +79,18 @@ public class HoldBlockEntity extends BlockEntity {
             tag.putFloat("u", hold.u());
             tag.putFloat("v", hold.v());
             tag.putInt("turn", hold.turn());
+            tag.putFloat("size", hold.size());
             list.add(tag);
         }
         nbt.put("holds", list);
+        NbtList drilled = new NbtList();
+        for (Hole hole : holes) {
+            NbtCompound tag = new NbtCompound();
+            tag.putFloat("u", hole.u());
+            tag.putFloat("v", hole.v());
+            drilled.add(tag);
+        }
+        nbt.put("holes", drilled);
     }
 
     @Override
