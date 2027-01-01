@@ -1,6 +1,6 @@
 package com.example.bouldering.mixin;
 
-import com.example.bouldering.HoldBlock;
+import com.example.bouldering.HoldPanelBlock;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -26,7 +26,7 @@ public abstract class LivingEntityMixin {
                 MathHelper.floor(box.maxZ + 0.4));
 
         for (BlockPos pos : BlockPos.iterate(min, max)) {
-            if (player.getWorld().getBlockState(pos).getBlock() instanceof HoldBlock hold && hold.climbable) {
+            if (player.getWorld().getBlockState(pos).getBlock() instanceof HoldPanelBlock) {
                 cir.setReturnValue(true);
                 return;
             }

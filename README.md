@@ -2,8 +2,9 @@
 
 Needs Fabric API.
 
-- `/climbinggym` (cheats on) builds a starter wall just north of you. It replaces blocks there.
-- Hold a dye in your off hand to place holds in that colour.
-- Right-click walls, mats or holds with a dye to recolour them.
-- Right-click a route tag with an empty hand to set its grade (V0 to V8).
-- Walk into the wall or hold jump to climb. Sneak to hang.
+- Click a wall with a hold to place it exactly there. Up to six fit on one block.
+- Empty hands, right-click: turn the nearest hold 45 degrees (side pull, undercling).
+- Empty hands, sneak and right-click: remove the nearest hold.
+- Hold a dye in your off hand to place in that colour, or right-click with a dye to recolour.
+- Right-click a route tag with an empty hand to set its grade.
+- `/climbinggym` (cheats on) builds a starter wall north of you. It replaces blocks there.
