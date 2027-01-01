@@ -1,0 +1,9 @@
+{
+  "itemGroup.bouldering": "Bouldering",
+  "block.bouldering.climbing_wall": "Climbing Wall",
+  "block.bouldering.crash_pad": "Crash Pad",
+  "block.bouldering.jug_hold": "Jug Hold",
+  "block.bouldering.crimp_hold": "Crimp Hold",
+  "block.bouldering.sloper_hold": "Sloper Hold",
+  "block.bouldering.pocket_hold": "Pocket Hold"
+}

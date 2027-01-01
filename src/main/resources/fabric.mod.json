@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "bouldering",
+  "version": "${version}",
+  "name": "Bouldering",
+  "description": "Climbing walls, hand holds and crash pads.",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.bouldering.Bouldering"
+    ]
+  },
+  "mixins": [
+    "bouldering.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.20.4",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
