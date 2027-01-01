@@ -26,6 +26,15 @@ public class HoldItem extends Item {
     public ActionResult useOnBlock(ItemUsageContext context) {
         World world = context.getWorld();
         Direction side = context.getSide();
+
+        // Overhangs carry their own holds. Their steps have tops and undersides, so those count too.
+        BlockPos clicked = context.getBlockPos();
+        BlockState target = world.getBlockState(clicked);
+        if (target.getBlock() instanceof OverhangBlock) {
+            Direction facing = target.get(HoldPanelBlock.FACING);
+            if (side != facing && !side.getAxis().isVertical()) return ActionResult.PASS;
+            return bolt(context, clicked, facing);
+        }
         if (side.getAxis().isVertical()) return ActionResult.PASS;
 
         // Clicking an existing hold adds to that panel, clicking the wall uses the space in front
@@ -41,6 +50,12 @@ public class HoldItem extends Item {
             if (world.isClient) return ActionResult.SUCCESS;
             world.setBlockState(pos, fresh);
         }
+        return bolt(context, pos, side);
+    }
+
+    /** Adds this hold to the block at pos, which already has somewhere to store it. */
+    private ActionResult bolt(ItemUsageContext context, BlockPos pos, Direction side) {
+        World world = context.getWorld();
         if (world.isClient) return ActionResult.SUCCESS;
         if (!(world.getBlockEntity(pos) instanceof HoldBlockEntity panel)) return ActionResult.FAIL;
 

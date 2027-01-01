@@ -65,6 +65,11 @@ public class HoldPanelBlock extends HorizontalFacingBlock implements BlockEntity
 
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return editHold(state, world, pos, player, hand, hit);
+    }
+
+    /** Turns, removes or recolours the nearest hold. Shared with overhangs. */
+    static ActionResult editHold(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack stack = player.getStackInHand(hand);
         boolean dyeing = stack.getItem() instanceof DyeItem;
         boolean empty = player.getMainHandStack().isEmpty() && player.getOffHandStack().isEmpty();

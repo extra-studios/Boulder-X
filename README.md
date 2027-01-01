@@ -11,3 +11,5 @@ Needs Fabric API.
 - Sneak while placing to snap a hold to the middle of the block.
 - Resizing wand (stick + gold ingot): right-click a hold to grow it, sneak and right-click to shrink it.
 - Removed holds leave their bolt hole in the wall.
+- Placing a hold drills a grid of holes into that piece of wall.
+- Overhangs come in 14, 27 and 45 degrees. Click the front or top of one with the same kind to carry the slope upwards. Holds bolt straight onto them.

@@ -43,10 +43,16 @@ public class Bouldering implements ModInitializer {
     public static final Block ROUTE_TAG = register("route_tag", new RouteTagBlock(hold()));
     public static final Block CHALK_BUCKET = register("chalk_bucket", new ChalkBucketBlock(small()));
 
+    // The last number is how many pixels the wall leans out per block of height
+    public static final Block GENTLE_OVERHANG = register("gentle_overhang", new OverhangBlock(solid().nonOpaque(), DyeColor.BROWN, 4));
+    public static final Block OVERHANG = register("overhang", new OverhangBlock(solid().nonOpaque(), DyeColor.BROWN, 8));
+    public static final Block STEEP_OVERHANG = register("steep_overhang", new OverhangBlock(solid().nonOpaque(), DyeColor.BROWN, 16));
+
     public static final Block HOLD_PANEL = Registry.register(Registries.BLOCK, new Identifier(ID, "hold_panel"),
             new HoldPanelBlock(hold().dynamicBounds()));
     public static final BlockEntityType<HoldBlockEntity> PANEL_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE,
-            new Identifier(ID, "hold_panel"), FabricBlockEntityTypeBuilder.create(HoldBlockEntity::new, HOLD_PANEL).build());
+            new Identifier(ID, "hold_panel"), FabricBlockEntityTypeBuilder.create(HoldBlockEntity::new,
+                    HOLD_PANEL, GENTLE_OVERHANG, OVERHANG, STEEP_OVERHANG).build());
 
     static {
         for (HoldType type : HoldType.values()) {
@@ -74,7 +80,8 @@ public class Bouldering implements ModInitializer {
     private static Block register(String name, Block block) {
         Identifier id = new Identifier(ID, name);
         Registry.register(Registries.BLOCK, id, block);
-        Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
+        Registry.register(Registries.ITEM, id, block instanceof OverhangBlock
+                ? new OverhangItem(block) : new BlockItem(block, new Item.Settings()));
         COLORED.add(block);
         return block;
     }
