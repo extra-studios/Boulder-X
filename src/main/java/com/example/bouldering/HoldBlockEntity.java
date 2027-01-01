@@ -17,18 +17,14 @@ public class HoldBlockEntity extends BlockEntity {
     /** u is across the wall, v is up, both 0 to 1. turn is in steps of 45 degrees. */
     public record Hold(HoldType type, DyeColor color, float u, float v, int turn, float size) {}
 
-    /** Where a hold has been unbolted. */
+    /** A hole made with the drill. */
     public record Hole(float u, float v) {}
 
     public final List<Hole> holes = new ArrayList<>();
 
-    /** Takes a hold off the wall and leaves its bolt hole behind. */
+    /** Takes a hold off the wall. */
     public Hold unbolt(int i) {
-        Hold hold = holds.remove(i);
-        holes.removeIf(h -> Math.hypot(h.u() - hold.u(), h.v() - hold.v()) < .06);
-        holes.add(new Hole(hold.u(), hold.v()));
-        if (holes.size() > 24) holes.remove(0);
-        return hold;
+        return holds.remove(i);
     }
 
     public final List<Hold> holds = new ArrayList<>();

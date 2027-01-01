@@ -66,6 +66,15 @@ public class HoldItem extends Item {
         if (player != null && player.isSneaking()) {
             u = .5f;
             v = .5f;
+        } else {
+            // Click near a drilled hole and the hold lines up with it
+            for (HoldBlockEntity.Hole hole : panel.holes) {
+                if (Math.hypot(hole.u() - u, hole.v() - v) < .08) {
+                    u = hole.u();
+                    v = hole.v();
+                    break;
+                }
+            }
         }
         if (panel.holds.size() >= 6) return ActionResult.FAIL;
         int near = panel.nearest(u, v);
@@ -76,8 +85,6 @@ public class HoldItem extends Item {
         DyeColor color = player != null && player.getOffHandStack().getItem() instanceof DyeItem dye
                 ? dye.getColor() : type.color;
         panel.holds.add(new HoldBlockEntity.Hold(type, color, u, v, 0, 1f));
-        float x = u, y = v;
-        panel.holes.removeIf(h -> Math.hypot(h.u() - x, h.v() - y) < .06);
         panel.sync();
         world.playSound(null, pos, SoundEvents.BLOCK_STONE_PLACE, SoundCategory.BLOCKS, 1f, 1.3f);
         if (player == null || !player.getAbilities().creativeMode) context.getStack().decrement(1);

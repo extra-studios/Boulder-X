@@ -41,22 +41,15 @@ public class BoulderingClient implements ClientModInitializer {
                     if (panel.holds.isEmpty() && panel.holes.isEmpty()) return;
                     Direction facing = state.get(HoldPanelBlock.FACING);
 
-                    // Once a hold has gone on, the wall shows its drilled grid
-                    for (int i = 0; i < 4; i++) {
-                        for (int j = 0; j < 4; j++) {
-                            matrices.push();
-                            onWall(matrices, state, slope, facing, (i + .5f) / 4, (j + .5f) / 4);
-                            matrices.scale(.6f, .6f, 1f);
-                            HoldMesh.hole(matrices, consumers, light, overlay);
-                            matrices.pop();
-                        }
-                    }
-                    // Bigger holes where a hold has been taken off
+                    // Drilled holes take a darker shade of the wall they are in
+                    BlockState wall = slope != null || panel.getWorld() == null ? state
+                            : panel.getWorld().getBlockState(panel.getPos().offset(facing.getOpposite()));
+                    int paint = wall.contains(Colors.COLOR)
+                            ? surface(wall.getBlock(), wall.get(Colors.COLOR)) : 0x808080;
                     for (HoldBlockEntity.Hole hole : panel.holes) {
                         matrices.push();
                         onWall(matrices, state, slope, facing, hole.u(), hole.v());
-                        matrices.translate(0, 0, .001f);
-                        HoldMesh.hole(matrices, consumers, light, overlay);
+                        HoldMesh.hole(paint, matrices, consumers, light, overlay);
                         matrices.pop();
                     }
                     for (HoldBlockEntity.Hold hold : panel.holds) {

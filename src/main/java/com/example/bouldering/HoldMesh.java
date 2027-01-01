@@ -21,6 +21,13 @@ public final class HoldMesh {
             pen.box(-a, b * .45f, a, b, d, rgb);
             pen.box(-a, -b * .2f, a, b * .1f, d * .8f, rgb);
             pen.box(-a, -b, a, -b * .7f, d * .6f, rgb);
+            // One bolt at each end of the top rail, which is flat
+            for (float x : new float[]{-a * .75f, a * .75f}) {
+                Vector3f[][] rail = {
+                        {new Vector3f(x - .05f, b * .45f, d), new Vector3f(x + .05f, b * .45f, d)},
+                        {new Vector3f(x - .05f, b, d), new Vector3f(x + .05f, b, d)}};
+                bolt(pen, rail, x, b * .72f, rgb);
+            }
             return;
         }
 
@@ -62,19 +69,81 @@ public final class HoldMesh {
                 pen.quad(p[r][s], p[r][n], p[r + 1][n], p[r + 1][s], color);
             }
         }
-        // Bolt
+        // Bolts sit in a shallow recess and take their tint from the hold
         if (type != HoldType.FOOT) {
-            float z = (type == HoldType.POCKET ? d * .2f : d) + .004f;
-            float k = .022f;
-            pen.box(-k * 1.4f, -k * 1.4f, k * 1.4f, k * 1.4f, z, 0x9A9A9A);
-            pen.box(-k * .7f, -k * .7f, k * .7f, k * .7f, z + .003f, 0x222222);
+            float y = switch (type) {
+                case JUG -> -b * .4f;
+                case POCKET -> -b * .66f;
+                case PYRAMID -> -b * .35f;
+                default -> 0;
+            };
+            bolt(pen, p, 0, y, rgb);
         }
     }
 
-    public static void hole(MatrixStack matrices, VertexConsumerProvider consumers, int light, int overlay) {
+    private static void bolt(Pen pen, Vector3f[][] mesh, float x, float y, int rgb) {
+        int metal = mix(rgb, 0x55585C, .55f);
+        disc(pen, mesh, x, y, .022f, 12, .001f, shade(rgb, .72f));
+        disc(pen, mesh, x, y, .015f, 12, .002f, metal);
+        disc(pen, mesh, x, y, .007f, 6, .003f, shade(metal, .45f));
+    }
+
+    /** A circle that follows the surface of the hold. */
+    private static void disc(Pen pen, Vector3f[][] mesh, float x, float y, float radius, int sides, float lift, int rgb) {
+        Vector3f middle = new Vector3f(x, y, height(mesh, x, y) + lift);
+        Vector3f[] rim = new Vector3f[sides];
+        for (int i = 0; i < sides; i++) {
+            float px = x + radius * (float) Math.cos(2 * Math.PI * i / sides);
+            float py = y + radius * (float) Math.sin(2 * Math.PI * i / sides);
+            rim[i] = new Vector3f(px, py, height(mesh, px, py) + lift);
+        }
+        for (int i = 0; i < sides; i++) pen.quad(middle, rim[i], rim[(i + 1) % sides], middle, rgb);
+    }
+
+    /** How far the front of the hold is from the wall at this point. */
+    private static float height(Vector3f[][] mesh, float x, float y) {
+        float best = 0;
+        for (int r = 0; r + 1 < mesh.length; r++) {
+            for (int s = 0; s < mesh[r].length; s++) {
+                int n = (s + 1) % mesh[r].length;
+                best = Math.max(best, heightIn(mesh[r][s], mesh[r][n], mesh[r + 1][n], x, y));
+                best = Math.max(best, heightIn(mesh[r][s], mesh[r + 1][n], mesh[r + 1][s], x, y));
+            }
+        }
+        return best;
+    }
+
+    private static float heightIn(Vector3f a, Vector3f b, Vector3f c, float x, float y) {
+        float area = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+        if (Math.abs(area) < 1e-9f) return 0;
+        float i = ((b.y - c.y) * (x - c.x) + (c.x - b.x) * (y - c.y)) / area;
+        float j = ((c.y - a.y) * (x - c.x) + (a.x - c.x) * (y - c.y)) / area;
+        float k = 1 - i - j;
+        if (i < -1e-4f || j < -1e-4f || k < -1e-4f) return 0;
+        return i * a.z + j * b.z + k * c.z;
+    }
+
+    public static void hole(int wall, MatrixStack matrices, VertexConsumerProvider consumers, int light, int overlay) {
         Pen pen = new Pen(consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE)), matrices.peek(), light, overlay);
-        pen.box(-.032f, -.032f, .032f, .032f, .002f, 0x8A8A8A);
-        pen.box(-.018f, -.018f, .018f, .018f, .004f, 0x1C1C1C);
+        flat(pen, .017f, .001f, shade(wall, .78f));
+        flat(pen, .010f, .002f, shade(wall, .4f));
+    }
+
+    private static void flat(Pen pen, float radius, float z, int rgb) {
+        Vector3f middle = new Vector3f(0, 0, z);
+        for (int i = 0; i < 10; i++) {
+            double one = 2 * Math.PI * i / 10, two = 2 * Math.PI * (i + 1) / 10;
+            pen.quad(middle, new Vector3f(radius * (float) Math.cos(one), radius * (float) Math.sin(one), z),
+                    new Vector3f(radius * (float) Math.cos(two), radius * (float) Math.sin(two), z), middle, rgb);
+        }
+    }
+
+    private static int mix(int from, int to, float f) {
+        int out = 0;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            out |= (int) (((from >> shift) & 255) * (1 - f) + ((to >> shift) & 255) * f) << shift;
+        }
+        return out;
     }
 
     private static int shade(int rgb, float f) {

@@ -63,6 +63,9 @@ public class Bouldering implements ModInitializer {
     public static final Item RESIZE_WAND = Registry.register(Registries.ITEM, new Identifier(ID, "resize_wand"),
             new ResizeWandItem());
 
+    public static final Item DRILL = Registry.register(Registries.ITEM, new Identifier(ID, "drill"),
+            new DrillItem());
+
     public static Item item(HoldType type) { return HOLDS.get(type); }
 
     private static AbstractBlock.Settings solid() {
@@ -88,7 +91,7 @@ public class Bouldering implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        // Breaking a hold unbolts everything on that block, leaving the holes
+        // Breaking a hold unbolts everything on that block
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
             if (!(blockEntity instanceof HoldBlockEntity panel) || panel.holds.isEmpty()) return true;
             while (!panel.holds.isEmpty()) {
@@ -104,6 +107,7 @@ public class Bouldering implements ModInitializer {
                 .icon(() -> new ItemStack(item(HoldType.JUG)))
                 .entries((context, entries) -> {
                     entries.add(RESIZE_WAND);
+                    entries.add(DRILL);
                     HOLDS.values().forEach(entries::add);
                     COLORED.forEach(entries::add);
                 })
