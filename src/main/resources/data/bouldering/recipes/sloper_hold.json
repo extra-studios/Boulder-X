@@ -1,15 +1,1 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {
-      "item": "minecraft:clay_ball"
-    },
-    {
-      "item": "minecraft:yellow_dye"
-    }
-  ],
-  "result": {
-    "item": "bouldering:sloper_hold",
-    "count": 4
-  }
-}
+{"type":"minecraft:crafting_shapeless","ingredients":[{"item":"minecraft:clay_ball"},{"item":"minecraft:yellow_dye"}],"result":{"item":"bouldering:sloper_hold","count":4}}

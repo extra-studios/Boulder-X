@@ -1,9 +1,1 @@
-{
-  "itemGroup.bouldering": "Bouldering",
-  "block.bouldering.climbing_wall": "Climbing Wall",
-  "block.bouldering.crash_pad": "Crash Pad",
-  "block.bouldering.jug_hold": "Jug Hold",
-  "block.bouldering.crimp_hold": "Crimp Hold",
-  "block.bouldering.sloper_hold": "Sloper Hold",
-  "block.bouldering.pocket_hold": "Pocket Hold"
-}
+{"itemGroup.bouldering":"Bouldering","block.bouldering.climbing_wall":"Climbing Wall","block.bouldering.crash_pad":"Crash Pad","block.bouldering.crash_mat":"Floor Mat","block.bouldering.jug_hold":"Jug","block.bouldering.crimp_hold":"Crimp","block.bouldering.sloper_hold":"Sloper","block.bouldering.pocket_hold":"Pocket","block.bouldering.pinch_hold":"Pinch","block.bouldering.foot_chip":"Foot Chip","block.bouldering.hangboard":"Hangboard","block.bouldering.pyramid_volume":"Pyramid Volume","block.bouldering.dome_volume":"Dome Volume","block.bouldering.barrel_volume":"Barrel Volume","block.bouldering.route_tag":"Route Tag","block.bouldering.chalk_bucket":"Chalk Bucket"}

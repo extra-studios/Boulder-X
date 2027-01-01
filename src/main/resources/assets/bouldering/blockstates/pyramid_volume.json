@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"bouldering:block/pyramid_volume","y":0},"facing=east":{"model":"bouldering:block/pyramid_volume","y":90},"facing=south":{"model":"bouldering:block/pyramid_volume","y":180},"facing=west":{"model":"bouldering:block/pyramid_volume","y":270}}}

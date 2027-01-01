@@ -1,7 +1,1 @@
-{
-  "variants": {
-    "": {
-      "model": "bouldering:block/climbing_wall"
-    }
-  }
-}
+{"variants":{"":{"model":"bouldering:block/climbing_wall"}}}

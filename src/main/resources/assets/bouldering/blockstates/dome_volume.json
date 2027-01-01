@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"bouldering:block/dome_volume","y":0},"facing=east":{"model":"bouldering:block/dome_volume","y":90},"facing=south":{"model":"bouldering:block/dome_volume","y":180},"facing=west":{"model":"bouldering:block/dome_volume","y":270}}}

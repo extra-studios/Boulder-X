@@ -1,7 +1,1 @@
-{
-  "variants": {
-    "": {
-      "model": "bouldering:block/crash_pad"
-    }
-  }
-}
+{"variants":{"":{"model":"bouldering:block/crash_pad"}}}

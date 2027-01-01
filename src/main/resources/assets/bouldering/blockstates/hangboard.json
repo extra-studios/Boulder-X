@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"bouldering:block/hangboard","y":0},"facing=east":{"model":"bouldering:block/hangboard","y":90},"facing=south":{"model":"bouldering:block/hangboard","y":180},"facing=west":{"model":"bouldering:block/hangboard","y":270}}}

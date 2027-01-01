@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"bouldering:block/route_tag","y":0},"facing=east":{"model":"bouldering:block/route_tag","y":90},"facing=south":{"model":"bouldering:block/route_tag","y":180},"facing=west":{"model":"bouldering:block/route_tag","y":270}}}

@@ -26,7 +26,7 @@ public abstract class LivingEntityMixin {
                 MathHelper.floor(box.maxZ + 0.4));
 
         for (BlockPos pos : BlockPos.iterate(min, max)) {
-            if (player.getWorld().getBlockState(pos).getBlock() instanceof HoldBlock) {
+            if (player.getWorld().getBlockState(pos).getBlock() instanceof HoldBlock hold && hold.climbable) {
                 cir.setReturnValue(true);
                 return;
             }

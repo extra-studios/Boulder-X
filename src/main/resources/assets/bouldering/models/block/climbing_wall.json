@@ -1,6 +1,1 @@
-{
-  "parent": "block/cube_all",
-  "textures": {
-    "all": "bouldering:block/climbing_wall"
-  }
-}
+{"parent":"block/block","textures":{"t":"bouldering:block/panel","particle":"bouldering:block/panel"},"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{"north":{"texture":"#t","tintindex":0},"south":{"texture":"#t","tintindex":0},"east":{"texture":"#t","tintindex":0},"west":{"texture":"#t","tintindex":0},"up":{"texture":"#t","tintindex":0},"down":{"texture":"#t","tintindex":0}}}]}

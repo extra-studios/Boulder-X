@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"bouldering:block/foot_chip","y":0},"facing=east":{"model":"bouldering:block/foot_chip","y":90},"facing=south":{"model":"bouldering:block/foot_chip","y":180},"facing=west":{"model":"bouldering:block/foot_chip","y":270}}}

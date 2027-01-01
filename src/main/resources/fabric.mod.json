@@ -8,6 +8,9 @@
   "entrypoints": {
     "main": [
       "com.example.bouldering.Bouldering"
+    ],
+    "client": [
+      "com.example.bouldering.BoulderingClient"
     ]
   },
   "mixins": [

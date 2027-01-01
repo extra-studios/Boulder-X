@@ -1,15 +1,1 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {
-      "item": "minecraft:clay_ball"
-    },
-    {
-      "item": "minecraft:blue_dye"
-    }
-  ],
-  "result": {
-    "item": "bouldering:crimp_hold",
-    "count": 4
-  }
-}
+{"type":"minecraft:crafting_shapeless","ingredients":[{"item":"minecraft:clay_ball"},{"item":"minecraft:blue_dye"}],"result":{"item":"bouldering:crimp_hold","count":4}}
